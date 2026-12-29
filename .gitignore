@@ -10,3 +10,4 @@ android/**/build/
 .android-toolchain/
 
 !assets/AI-Shakedown-Console-v33-debug.apk
+!assets/AI-Shakedown-Console-v34-debug.apk

@@ -9,15 +9,15 @@ const source = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'assets/service-worker.js'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/manifest.webmanifest'), 'utf8'));
-assert.match(source, /const APP_VERSION = 'v33'/);
-assert.match(fs.readFileSync(path.join(root, '_worker.js'), 'utf8'), /const APP_VERSION = 'v33'/);
-assert.match(fs.readFileSync(path.join(root, 'assets/local-codex-bridge.mjs'), 'utf8'), /const BRIDGE_VERSION = 'v33'/);
-assert.match(serviceWorker, /shell-v33-r2/);
-assert.match(serviceWorker, /runtime-v33-r2/);
-for (const asset of ['script.js?v=33-r2', 'style.css?v=33-r2', 'assets/manifest.webmanifest?v=33-r2']) {
+assert.match(source, /const APP_VERSION = 'v34'/);
+assert.match(fs.readFileSync(path.join(root, '_worker.js'), 'utf8'), /const APP_VERSION = 'v34'/);
+assert.match(fs.readFileSync(path.join(root, 'assets/local-codex-bridge.mjs'), 'utf8'), /const BRIDGE_VERSION = 'v34'/);
+assert.match(serviceWorker, /shell-v34/);
+assert.match(serviceWorker, /runtime-v34/);
+for (const asset of ['script.js?v=34', 'style.css?v=34', 'assets/manifest.webmanifest?v=34']) {
     assert.ok(html.includes(asset) && serviceWorker.includes(asset), `Mismatched precache URL: ${asset}`);
 }
-assert.ok(manifest.icons.every((icon) => icon.src.endsWith('?v=33-r2')));
+assert.ok(manifest.icons.every((icon) => icon.src.endsWith('?v=34')));
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
 for (const [, id] of source.matchAll(/\$\('([^']+)'\)/g)) {
@@ -131,5 +131,59 @@ elements.chatWindow.scrollHeight += 200;
 context.savedPosition = position;
 vm.runInContext('restoreChatScrollPosition(savedPosition)', context);
 assert.equal(elements.chatWindow.scrollTop, elements.chatWindow.scrollHeight);
+
+// A soft keyboard can resize the visual viewport alone or both viewports.
+// In both cases use its actual bounds, without subtracting the keyboard twice.
+const events = {};
+const properties = {};
+const workspace = {
+    style: { setProperty(key, value) { properties[key] = value; } },
+    classList: new Classes()
+};
+const viewport = {
+    height: 844, scale: 1, offsetTop: 0,
+    addEventListener(name, listener) { events[name] = listener; }
+};
+const input = {
+    style: {}, value: 'line\n'.repeat(10), selectionEnd: 50,
+    scrollHeight: 256, clientHeight: 98, scrollTop: 76, addEventListener() {}
+};
+let frame;
+const keyboard = vm.createContext({
+    elements: { messageForm: { closest: () => workspace }, messageInput: input },
+    window: { visualViewport: viewport, innerHeight: 844, addEventListener() {} },
+    requestAnimationFrame(fn) { frame = fn; return 1; },
+    document: { activeElement: input }, state: { messageComposing: false }
+});
+vm.runInContext(source.slice(source.indexOf('function resizeComposerInput('),
+    source.indexOf('function renderComposerAttachments(')) + '\nbindChatViewport()', keyboard);
+assert.equal(properties['--visible-height'], '844px');
+input.scrollTop = 76;
+viewport.height = 410;
+viewport.offsetTop = 50;
+events.resize();
+events.scroll();
+frame();
+assert.equal(properties['--visible-height'], '410px');
+assert.equal(properties['--visible-top'], '50px');
+assert.equal(input.scrollTop, input.scrollHeight);
+keyboard.window.innerHeight = viewport.height = 160;
+viewport.offsetTop = 0;
+events.resize();
+frame();
+assert.equal(properties['--visible-height'], '160px');
+assert.ok(workspace.classList.contains('compact-height'));
+viewport.scale = 2;
+viewport.height = 80;
+events.resize();
+frame();
+assert.equal(properties['--visible-height'], '160px');
+viewport.scale = 1;
+keyboard.window.innerHeight = viewport.height = 844;
+events.resize();
+frame();
+assert.equal(properties['--visible-height'], '844px');
+assert.equal(properties['--visible-top'], '0px');
+assert.ok(!workspace.classList.contains('compact-height'));
 
 console.log('Chat layout validation passed: control references, desktop/mobile sidebar states, breakpoint changes, focus and inert state, streaming scroll preservation. No browser rendered.');

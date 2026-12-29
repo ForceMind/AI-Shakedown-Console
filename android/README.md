@@ -3,7 +3,7 @@
 本目录包含 AI Shakedown Console 的最小 Android WebView 壳。它不复制网页业务逻辑，而是固定加载：
 
 ```text
-https://ai-chat.xincreates.com/?source=android&shell=v33-r2
+https://ai-chat.xincreates.com/?source=android&shell=v34
 ```
 
 ## 能力与边界
@@ -14,7 +14,7 @@ https://ai-chat.xincreates.com/?source=android&shell=v33-r2
 - 应用内保留正式域名与旧 Pages 数据 Origin，其他 HTTP(S) 链接交给系统浏览器；
 - 禁止明文 HTTP、混合内容、第三方 Cookie、网页弹窗和网页权限请求；
 - SSL 验证失败时直接停止，不提供绕过入口；
-- Android 15+ 对状态栏、刘海、横屏切口和底部导航栏应用动态安全区，软键盘使用 `adjustResize`；
+- Android 15+ 对状态栏、刘海、横屏切口和底部导航栏应用动态安全区，合并处理 IME 占位并保留 `adjustResize`；
 - Android WebView 的站点数据与 Chrome/PWA 相互独立，不会自动继承 API Key、配置或对话；
 - 本机 CLI 桥接仅支持桌面端，Android APK 不提供本机 Codex/Claude/Gemini CLI 连接；
 - 这是便于侧载测试的简单 APK，不是带长期发布签名的 Play 商店包。

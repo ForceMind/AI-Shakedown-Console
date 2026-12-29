@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#ffffff">
     <meta name="application-name" content="AI Shakedown Console">
@@ -11,11 +11,11 @@
     <meta name="apple-mobile-web-app-title" content="AI Shakedown">
     <meta name="description" content="多协议 AI 模型连接、本机登录工具与智能体对话工作台">
     <title>AI Shakedown Console</title>
-    <link rel="manifest" href="assets/manifest.webmanifest?v=33-r2">
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=33-r2">
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=33-r2">
+    <link rel="manifest" href="assets/manifest.webmanifest?v=34">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=34">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=34">
     <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3">
-    <link rel="stylesheet" href="style.css?v=33-r2">
+    <link rel="stylesheet" href="style.css?v=34">
 </head>
 <body class="chat-focused conversation-sidebar-enabled sidebar-conversations">
     <main class="workspace">
@@ -309,10 +309,10 @@
                 <details class="advanced-settings utility-settings android-apk-disclosure" aria-label="下载 Android APK">
                     <summary>Android APK</summary>
                     <div class="details-content utility-settings-content">
-                        <p class="field-hint">Android 7+ · v31 Debug 测试包。APK 数据与浏览器/PWA 独立，覆盖安装失败时请先导出备份。</p>
+                        <p class="field-hint">Android 7+ · v34 Debug 测试包。APK 数据与浏览器/PWA 独立，覆盖安装失败时请先导出备份。</p>
                         <a class="secondary-button compact android-apk-download"
-                            href="assets/AI-Shakedown-Console-v33-debug.apk?v=33-r2"
-                            download="AI-Shakedown-Console-v33-debug.apk"
+                            href="assets/AI-Shakedown-Console-v34-debug.apk?v=34"
+                            download="AI-Shakedown-Console-v34-debug.apk"
                             type="application/vnd.android.package-archive">
                             <i class="bi bi-download"></i><span>下载 APK</span>
                         </a>
@@ -359,6 +359,7 @@
                     <i class="bi bi-plug"></i>
                     <span>检查连接</span>
                 </button>
+                <small id="connection-report" class="field-hint" role="status" hidden></small>
             </div>
 
             <div class="panel-divider"></div>
@@ -471,7 +472,7 @@
                 </div>
             </details>
             </section>
-            <footer class="sidebar-footer"><span><i class="bi bi-lock" aria-hidden="true"></i> 对话保存在此浏览器</span><small class="build-version" title="当前版本">v33</small></footer>
+            <footer class="sidebar-footer"><span><i class="bi bi-lock" aria-hidden="true"></i> 对话保存在此浏览器</span><small class="build-version" title="当前版本">v34</small></footer>
         </aside>
 
         <section class="chat-panel" aria-label="模型对话">
@@ -843,7 +844,7 @@
                         <i class="bi bi-paperclip" aria-hidden="true"></i>
                         <div>
                             <h3>附件与多模态</h3>
-                            <p>“检查连接”会用极小图片验证当前模型的真实多模态能力。只有验证通过才显示附件按钮；可添加图片、文本、代码和含文字层的 PDF，每条最多 6 个、合计 12 MB，发送前可以预览或移除。</p>
+                            <p>“检查连接”会分别发送简短文字和小图请求，可能产生费用。模型列表单独检查。只有验证通过才显示附件按钮；可添加图片、文本、代码和含文字层的 PDF，每条最多 6 个、合计 12 MB，发送前可以预览或移除。</p>
                         </div>
                     </section>
                     <section class="help-topic">
@@ -887,6 +888,6 @@
     <div class="toast-region" id="toast-region" aria-live="assertive"></div>
     <script src="vendor/marked.min.js?v=15.0.12"></script>
     <script src="vendor/purify.min.js?v=3.2.6"></script>
-    <script type="module" src="script.js?v=33-r2"></script>
+    <script type="module" src="script.js?v=34"></script>
 </body>
 </html>

@@ -67,10 +67,10 @@ Worker 只允许 HTTPS 上游、GET/POST 方法和不超过 20 MiB 的请求体�
 
 ## 手动创建发布包
 
-`v33` 部署包（当前已发布内容修订 v33-r2）：
+`v34` 部署包（候选，尚未部署）：
 
 ```bash
-zip -r AI-Shakedown-Console-cf-pages-worker-v33.zip \
+zip -r AI-Shakedown-Console-cf-pages-worker-v34.zip \
   index.html script.js style.css _worker.js vendor agents assets
 ```
 
@@ -96,9 +96,9 @@ zip -r AI-Shakedown-Console-cf-pages-worker-v33.zip \
 
 只改其中一处会导致页面、PWA 或本机启动器继续使用旧资源。
 
-若发布候选仍显示为同一个 `v33`，不要改公开版本号或 ZIP 名称；应把 Service Worker 的 shell/runtime 缓存修订从 `v33-rN` 增加到新的 `rN`，同时保持预缓存资源查询参数与 `index.html` 一致。注册必须保留 `updateViaCache: "none"`，否则已安装 PWA 可能继续使用 HTTP 缓存中的旧 Service Worker 脚本。
+若发布候选仍显示为同一个 `v34`，不要改公开版本号或 ZIP 名称；应把 Service Worker 的 shell/runtime 缓存修订从 `v34-rN` 增加到新的 `rN`，同时保持预缓存资源查询参数与 `index.html` 一致。注册必须保留 `updateViaCache: "none"`，否则已安装 PWA 可能继续使用 HTTP 缓存中的旧 Service Worker 脚本。
 
-当前 `ui-chatgpt` 网页与 APK 候选统一为 `v33`，shell/runtime 缓存为 v33-r2，自有资源查询参数为 33-r2，APK 下载及预缓存为 `AI-Shakedown-Console-v33-debug.apk?v=33-r2`。Android versionCode 34 / versionName v33-r2，默认使用自定义域名并保留旧地址恢复菜单。浏览器回归记录见 UI 改版记录；Android 真机验收单列。
+当前 `ui-chatgpt` 网页与 APK 候选统一为 `v34`，shell/runtime 缓存为 v34，自有资源查询参数为 34，APK 下载及预缓存为 `AI-Shakedown-Console-v34-debug.apk?v=34`。Android versionCode 35 / versionName v34，默认使用自定义域名并保留旧地址恢复菜单。浏览器回归记录见 UI 改版记录；Android 真机验收单列。
 
 ## Android APK 构建
 
@@ -109,9 +109,9 @@ cd android
 ./gradlew lintDebug assembleDebug
 cd ..
 cp android/app/build/outputs/apk/debug/app-debug.apk \
-  AI-Shakedown-Console-v33-debug.apk
+  AI-Shakedown-Console-v34-debug.apk
 cp android/app/build/outputs/apk/debug/app-debug.apk \
-  assets/AI-Shakedown-Console-v33-debug.apk
+  assets/AI-Shakedown-Console-v34-debug.apk
 ```
 
 验证命令：
@@ -122,14 +122,15 @@ node scripts/validate-worker-assets.mjs
 node scripts/validate-chat-layout.mjs
 node scripts/validate-chat-compat.mjs
 node scripts/validate-chat-cancellation.mjs
+node scripts/validate-connection-check.mjs
 node scripts/validate-backup-branches.mjs
 node scripts/validate-pwa-update.mjs
 node scripts/validate-android-backup.mjs
 node scripts/validate-image-viewer.mjs
-aapt dump badging AI-Shakedown-Console-v33-debug.apk
-zipalign -c -v 4 AI-Shakedown-Console-v33-debug.apk
-apksigner verify --verbose --print-certs AI-Shakedown-Console-v33-debug.apk
-shasum -a 256 AI-Shakedown-Console-v33-debug.apk
+aapt dump badging AI-Shakedown-Console-v34-debug.apk
+zipalign -c -v 4 AI-Shakedown-Console-v34-debug.apk
+apksigner verify --verbose --print-certs AI-Shakedown-Console-v34-debug.apk
+shasum -a 256 AI-Shakedown-Console-v34-debug.apk
 ```
 
 `apksigner` 输出的签名证书 SHA-256 必须为：
@@ -138,7 +139,7 @@ shasum -a 256 AI-Shakedown-Console-v33-debug.apk
 09:DF:BD:43:4D:09:74:0A:B6:39:C3:0E:B9:87:03:D0:96:5B:8F:D6:C1:8D:F2:5A:03:66:30:78:67:56:D6:2A
 ```
 
-根目录 APK 是独立构建产物；同一字节内容会复制到 `assets/AI-Shakedown-Console-v33-debug.apk`，随 Cloudflare Pages ZIP 发布供网页下载。Debug 包只用于侧载测试；长期分发必须另行建立受保护的发布签名流程，签名私钥和密码不得进入仓库、ZIP 或 APK。
+根目录 APK 是独立构建产物；同一字节内容会复制到 `assets/AI-Shakedown-Console-v34-debug.apk`，随 Cloudflare Pages ZIP 发布供网页下载。Debug 包只用于侧载测试；长期分发必须另行建立受保护的发布签名流程，签名私钥和密码不得进入仓库、ZIP 或 APK。
 
 ## 正式发布清单
 
@@ -177,7 +178,7 @@ Windows 校验脚本会确认前端下载 `.cmd`、包装层保持 ASCII 且低�
 - [ ] `assets/manifest.webmanifest` 是有效 JSON。
 - [ ] 192、512、maskable 512 和 Apple 180 图标尺寸正确。
 - [ ] Service Worker 缓存名与版本一致。
-- [ ] v33 预缓存包含 `AI-Shakedown-Console-v33-debug.apk`，网页设置区下载链接与 APK 文件名、版本和 SHA-256 一致。
+- [ ] v34 预缓存包含 `AI-Shakedown-Console-v34-debug.apk`，网页设置区下载链接与 APK 文件名、版本和 SHA-256 一致。
 - [ ] Worker 对 APK 返回 `application/vnd.android.package-archive`、附件文件名、`nosniff` 和不可变缓存，不因导航请求带 `Accept: text/html` 而按网页处理。
 - [ ] 预缓存 URL 查询参数与 `index.html` 一致。
 - [ ] 新 Service Worker 能删除旧的 `ai-shakedown-console-*` 缓存。
@@ -187,7 +188,7 @@ Windows 校验脚本会确认前端下载 `.cmd`、包装层保持 ASCII 且低�
 ### 3A. Android APK
 
 - [ ] `lintDebug` 与 `assembleDebug` 通过，且静态校验只允许 `INTERNET` 权限、HTTPS 正式 Origin 和系统文件选择器。
-- [ ] APK 包名为 `com.forcemind.aishakedownconsole`，版本为 v31，最低 API 24、目标 API 35。
+- [ ] APK 包名为 `com.forcemind.aishakedownconsole`，版本为 v34，最低 API 24、目标 API 35。
 - [ ] Android 15+ 状态栏/刘海/横屏切口/手势导航安全区正确，Android 7–14 不出现双重 padding，软键盘不会覆盖输入区。
 - [ ] IME 弹出时 WebView 可视视口收缩并保持当前输入框可见，关闭键盘后无 ghost padding；原生 Insets listener 不返回 `CONSUMED`。
 - [ ] APK 通过 ZIP 对齐与签名验证，不包含 API Key、配对令牌、签名私钥或 `local.properties`。
@@ -215,9 +216,9 @@ Windows 校验脚本会确认前端下载 `.cmd`、包装层保持 ASCII 且低�
 ### 5. 发布包
 
 ```bash
-unzip -t AI-Shakedown-Console-cf-pages-worker-v33.zip
-zipinfo -1 AI-Shakedown-Console-cf-pages-worker-v33.zip
-shasum -a 256 AI-Shakedown-Console-cf-pages-worker-v33.zip
+unzip -t AI-Shakedown-Console-cf-pages-worker-v34.zip
+zipinfo -1 AI-Shakedown-Console-cf-pages-worker-v34.zip
+shasum -a 256 AI-Shakedown-Console-cf-pages-worker-v34.zip
 ```
 
 - [ ] ZIP 顶层只有 `_worker.js`、`index.html`、`script.js`、`style.css`、`vendor/`、`agents/`、`assets/`，且 `assets/` 内包含已验证的 Android APK。
@@ -237,7 +238,7 @@ shasum -a 256 AI-Shakedown-Console-cf-pages-worker-v33.zip
 
 ## 部署后检查
 
-1. 打开线上页面，确认侧栏底部显示 `v33`。
+1. 打开线上页面，确认侧栏底部显示 `v34`。
 2. 用中文输入法完成候选词选择，确认输入正常。
 3. 检查远程 API 直连或同域代理。
 4. 检查一个本机 AI 启动器能下载且文件名不包含版本号。
@@ -246,7 +247,7 @@ shasum -a 256 AI-Shakedown-Console-cf-pages-worker-v33.zip
 
    ```json
    {
-     "appVersion": "v33",
+     "appVersion": "v34",
      "workerVersion": "proxy-6",
      "allowedUpstreamsConfigured": true,
      "assetsBindingConfigured": true
@@ -264,7 +265,7 @@ shasum -a 256 AI-Shakedown-Console-cf-pages-worker-v33.zip
 - 智能体正文和其他带版本静态资源：长期 immutable 缓存；
 - PWA：版本化 shell/runtime 缓存，激活时删除旧项目缓存。
 
-原有浏览器存储键在 `v33` 保持兼容，升级不会主动清空连接、API Key、自定义智能体或对话。Android APK 使用独立 WebView 存储，不会自动读取浏览器/PWA 数据；APK 内旧地址数据通过“站点与备份 → 保存完整备份”保存，再在正式域名导入；不清除旧 Origin。API Key 与连接配置仍需在新域名重新填写。Windows 桥接状态、生成参数开关、附件数据库和 Codex 保存开关无需迁移。
+原有浏览器存储键在 `v34` 保持兼容，升级不会主动清空连接、API Key、自定义智能体或对话。Android APK 使用独立 WebView 存储，不会自动读取浏览器/PWA 数据；APK 内旧地址数据通过“站点与备份 → 保存完整备份”保存，再在正式域名导入；不清除旧 Origin。API Key 与连接配置仍需在新域名重新填写。Windows 桥接状态、生成参数开关、附件数据库和 Codex 保存开关无需迁移。
 
 ## 更新智能体库
 

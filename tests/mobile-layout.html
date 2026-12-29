@@ -116,10 +116,14 @@
                 const card = '<div class="attachment-preview-item"><i></i><span class="attachment-preview-copy"><strong>这是一个很长的附件文件名-EVA42-bmi.txt</strong><small>12 KB</small></span><button type="button">×</button></div>';
                 attachmentStrip.innerHTML = card;
                 await settled(win);
-                const oneCardHeight = attachmentStrip.getBoundingClientRect().height;
+                const oneCardHeight = attachmentStrip.clientHeight;
                 attachmentStrip.innerHTML = card.repeat(6);
                 await settled(win);
-                near(attachmentStrip.getBoundingClientRect().height, oneCardHeight, '六个附件不能变成多行顶走输入框');
+                // A non-overlay horizontal scrollbar adds to the border box on Windows.
+                near(attachmentStrip.clientHeight, oneCardHeight, '六个附件不能变成多行顶走输入框');
+                for (const item of attachmentStrip.children) {
+                    near(item.offsetTop, attachmentStrip.firstElementChild.offsetTop, '附件必须在同一行');
+                }
                 near(rect('#message-input').left, rect('#attachment-preview-list').left, '有附件时文本区左对齐');
                 near(rect('#message-input').right, rect('#attachment-preview-list').right, '文本区保持全宽');
                 assert(rect('#message-input').top >= rect('#attachment-preview-list').bottom - 1, '附件与文字区重叠');
@@ -190,7 +194,10 @@
                             assert(detailBox.top >= listBox.bottom - 1, '手机详情应位于列表下方');
                             doc.querySelector('#agent-detail-empty').hidden = true;
                             doc.querySelector('#custom-agent-editor').hidden = false;
-                            assert(rect('#custom-agent-name').width >= detailBox.width - 30, '手机自定义编辑区应占满单栏');
+                            // The modal may gain a vertical scrollbar when its editor opens.
+                            const editorWidth = rect('#agent-detail').width;
+                            near(rect('#agent-list').width, editorWidth, '打开编辑器后仍为同宽单栏');
+                            assert(rect('#custom-agent-name').width >= editorWidth - 30, '手机自定义编辑区应占满单栏');
                             doc.querySelector('#custom-agent-editor').hidden = true;
                             doc.querySelector('#agent-detail-empty').hidden = false;
                         } else {

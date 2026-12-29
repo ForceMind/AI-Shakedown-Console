@@ -4,7 +4,7 @@
   <p><strong>在一个干净的网页里，连接、检查并使用你的 AI 模型。</strong></p>
   <p>多协议 API 调试 · 本机 CLI 登录复用 · 智能体库 · 多对话 · PWA</p>
   <p>
-    <img alt="Version v32" src="https://img.shields.io/badge/version-v32-11795a?style=flat-square">
+    <img alt="Version v34" src="https://img.shields.io/badge/version-v34-11795a?style=flat-square">
     <img alt="PWA ready" src="https://img.shields.io/badge/PWA-ready-2f6f9f?style=flat-square">
     <img alt="Web build none" src="https://img.shields.io/badge/web_build-none-64716b?style=flat-square">
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-17211d?style=flat-square"></a>
@@ -14,7 +14,7 @@
     · <a href="./docs/USER_GUIDE.md">使用指南</a>
     · <a href="./docs/LOCAL_AI.md">本机 AI</a>
     · <a href="./docs/ANDROID.md">Android APK</a>
-    · <a href="./assets/AI-Shakedown-Console-v33-debug.apk"><strong>下载 APK</strong></a>
+    · <a href="./assets/AI-Shakedown-Console-v34-debug.apk"><strong>下载 APK</strong></a>
     · <a href="./docs/DEPLOYMENT.md">部署</a>
     · <a href="./docs/TROUBLESHOOTING.md">排查问题</a>
   </p>
@@ -24,7 +24,7 @@
 
 AI Shakedown Console 的网页版本是无需构建步骤的多协议 AI 工作台。它既能直接连接 OpenAI Compatible、Anthropic 和 Gemini API，也能通过安全的本机桥接复用已经登录的 Codex、Antigravity、Gemini CLI、Claude Code 与 OpenCode；`android/` 另提供需要 Android 工具链的轻量 APK 壳。
 
-网页已发布 `v33-r2`（公开版本 v33）：参考 ChatGPT 的会话侧栏、顶部模型入口、简洁消息区和圆角输入框。源码保留在 `ui-chatgpt`；`main` / `dev` 保留 v31 基线，Android APK 已更新至同签名 v33-r2，默认使用自定义域名并保留旧地址数据入口。
+当前分支为 v34 候选，修复手机输入区、参数开关与连接检查。正式站点仍为 v33-r2。Android APK 保留包名、签名、自定义域名和旧地址数据入口。
 
 ## 为什么使用它
 
@@ -44,7 +44,7 @@ AI Shakedown Console 的网页版本是无需构建步骤的多协议 AI 工作�
 
 1. 打开 [在线版本](https://ai-chat.xincreates.com/)。
 2. 点击顶部模型名称或“设置”，选择服务商，填写 API Key 和模型；本机工具则选择对应的“本机登录”预设。
-3. 点击“检查连接”。成功后页面自动收起设置，进入专注聊天。
+3. 点击“检查连接”。文字和图片分别验证，可能产生两次模型请求费用。列表接口缺失时仍可正常聊天。
 4. 输入消息，macOS 使用 `⌘ + Enter` 发送，Windows/Linux 使用 `Ctrl + Enter` 发送；普通 `Enter` 保留换行。
 
 > 中文输入法组词和选择候选词时不会触发快捷发送。消息框右上角的 `?` 会根据当前系统显示完整操作帮助。

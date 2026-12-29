@@ -8,7 +8,7 @@ const DEFAULT_BUILT_IN_AGENT_COUNT = 388;
 const MAX_LOCAL_IMPORT_FILES = 200;
 const MAX_LOCAL_IMPORT_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_LOCAL_IMPORT_TOTAL_BYTES = 60 * 1024 * 1024;
-const APP_VERSION = 'v33';
+const APP_VERSION = 'v34';
 const LOCAL_CODEX_SESSION_KEY = 'ai-shakedown-console.local-codex.v1';
 const HELP_INTRO_STORAGE_KEY = 'ai-shakedown-console.help-intro.v1';
 const PWA_IME_NOTICE_STORAGE_KEY = 'ai-shakedown-console.pwa-ime-notice.v1';
@@ -215,7 +215,7 @@ const elements = {
     macosLaunchHelpModal: $('macos-launch-help-modal'), macosLaunchHelpClose: $('macos-launch-help-close'),
     macosLaunchHelpConfirm: $('macos-launch-help-confirm'), macosLaunchHelpFile: $('macos-launch-help-file'),
     macosLaunchHelpCommand: $('macos-launch-help-command'), macosLaunchHelpCopy: $('macos-launch-help-copy'),
-    testButton: $('test-connection'), loadModelsButton: $('load-models'), stopButton: $('stop-request'),
+    testButton: $('test-connection'), connectionReport: $('connection-report'), loadModelsButton: $('load-models'), stopButton: $('stop-request'),
     chatWindow: $('chat-window'), emptyState: $('empty-state'), emptyEndpoint: $('empty-endpoint'),
     activeModelTitle: $('active-model-title'), connectionState: $('connection-state'),
     connectionStateText: $('connection-state-text'), latencyText: $('latency-text'), inspector: $('inspector-content'),
@@ -552,8 +552,64 @@ async function renderAttachmentThumbnail(image, id) {
 }
 
 function resizeComposerInput() {
-    elements.messageInput.style.height = 'auto';
-    elements.messageInput.style.height = `${elements.messageInput.scrollHeight}px`;
+    const input = elements.messageInput;
+    const top = input.scrollTop;
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+    input.scrollTop = top;
+}
+
+function revealComposerCaret() {
+    const input = elements.messageInput;
+    if (document.activeElement !== input || input.scrollHeight <= input.clientHeight || state.messageComposing) return;
+    const caret = input.selectionDirection === 'backward' ? input.selectionStart : input.selectionEnd;
+    if (caret === input.value.length) {
+        input.scrollTop = input.scrollHeight;
+        return;
+    }
+    // Measure the active end of a wrapped selection without changing it or
+    // interrupting an input method. A trailing line break also needs a line box.
+    const mirror = document.createElement('div');
+    const style = getComputedStyle(input);
+    mirror.style.cssText = 'position:fixed;visibility:hidden;inset:0 auto auto 0;white-space:pre-wrap;overflow-wrap:break-word';
+    for (const key of ['font', 'lineHeight', 'letterSpacing', 'padding', 'wordBreak', 'tabSize']) {
+        mirror.style[key] = style[key];
+    }
+    mirror.style.width = `${input.clientWidth}px`;
+    const marker = document.createElement('span');
+    marker.textContent = '\u200b';
+    mirror.append(input.value.slice(0, caret), marker, input.value.slice(caret));
+    document.body.appendChild(mirror);
+    const top = marker.offsetTop;
+    const bottom = top + marker.offsetHeight;
+    mirror.remove();
+    if (top < input.scrollTop) input.scrollTop = top;
+    else if (bottom > input.scrollTop + input.clientHeight) input.scrollTop = bottom - input.clientHeight;
+}
+
+function bindChatViewport() {
+    const workspace = elements.messageForm.closest('.workspace');
+    const viewport = window.visualViewport;
+    let frame;
+    const layout = () => {
+        frame = 0;
+        // Leave pinch zoom and panning to the browser.
+        if (viewport && Math.abs(viewport.scale - 1) > 0.01) return;
+        const height = Math.round(viewport?.height || window.innerHeight);
+        if (height <= 0) return;
+        workspace.style.setProperty('--visible-height', `${height}px`);
+        workspace.style.setProperty('--visible-top', `${Math.max(0, viewport?.offsetTop || 0)}px`);
+        workspace.classList.toggle('compact-height', height <= 300);
+        resizeComposerInput();
+        revealComposerCaret();
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(layout); };
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    elements.messageInput.addEventListener('focus', schedule);
+    layout();
 }
 
 function renderComposerAttachments() {
@@ -798,6 +854,7 @@ function bindEvents() {
     elements.messageInput.addEventListener('compositionend', () => {
         window.setTimeout(() => {
             state.messageComposing = false;
+            revealComposerCaret();
         }, 0);
     });
     elements.messageInput.addEventListener('blur', () => {
@@ -832,10 +889,8 @@ function bindEvents() {
         if (!elements.conversationMenu.contains(event.target)) elements.conversationMenu.open = false;
     });
     elements.drawerOverlay.addEventListener('click', closeWorkspaceSidebar);
-    window.addEventListener('resize', () => {
-        syncWorkspaceMode();
-        resizeComposerInput();
-    });
+    window.addEventListener('resize', syncWorkspaceMode);
+    bindChatViewport();
     window.addEventListener('focus', resumeLocalBridgeDiscovery);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') resumeLocalBridgeDiscovery();
@@ -850,7 +905,10 @@ function bindEvents() {
         elements.costLimit
     ];
     persistentElements.forEach((element) => {
-        element.addEventListener('input', persistSettings);
+        element.addEventListener('input', () => {
+            elements.connectionReport.hidden = true;
+            persistSettings();
+        });
         element.addEventListener('change', persistSettings);
     });
     [elements.temperatureEnabled, elements.topPEnabled, elements.topKEnabled, elements.maxTokensEnabled]
@@ -1005,7 +1063,7 @@ async function initializePwa() {
     if (new URLSearchParams(window.location.search).has('no-sw')) return;
     if (!('serviceWorker' in navigator) || !globalThis.isSecureContext) return;
     try {
-        const assetVersion = '33-r2';
+        const assetVersion = '34';
         const registration = await navigator.serviceWorker.register(`/assets/service-worker.js?v=${assetVersion}`, {
             scope: '/',
             updateViaCache: 'none'
@@ -1477,7 +1535,7 @@ async function downloadLocalCodexLauncher() {
     try {
         const token = createLocalCodexToken();
         const port = LOCAL_CODEX_DEFAULT_PORT + crypto.getRandomValues(new Uint16Array(1))[0] % 90;
-        const assetVersion = '33-r2';
+        const assetVersion = '34';
         const bridgeUrl = new URL(`assets/local-codex-bridge.mjs?v=${assetVersion}`, window.location.href);
         const returnUrl = new URL(window.location.href);
         returnUrl.search = '';
@@ -2458,6 +2516,7 @@ function updateEndpointPreview() {
 }
 
 function updateActiveModel() {
+    elements.connectionReport.hidden = true;
     elements.activeModelTitle.textContent = elements.model.value.trim() || '未选择模型';
     updateRuntimeContext();
     syncMultimodalCapability();
@@ -2501,21 +2560,19 @@ function syncAttachmentButton() {
     const supported = state.multimodalStatus === 'supported';
     elements.attachmentButton.hidden = !supported;
     elements.attachmentButton.disabled = !supported || state.busy;
-    if (!supported && state.composerAttachments.length) {
-        state.composerAttachments = [];
-        renderComposerAttachments();
-        persistActiveDraft();
-    }
+    // Draft references survive a failed check or a temporary change of model.
+    // sendMessage still blocks them until the configuration is verified.
 }
 
 function setMultimodalCapability(status, reason = '', persist = false) {
     const signature = multimodalCapabilitySignature();
     state.multimodalSignature = signature;
     state.multimodalStatus = status;
-    if (persist && ['supported', 'unsupported'].includes(status) && !currentLocalTool()) {
+    if (persist && !currentLocalTool()) {
         try {
             const capabilities = readMultimodalCapabilities();
-            capabilities[signature] = { status, reason, testedAt: new Date().toISOString() };
+            if (status === 'unknown') delete capabilities[signature];
+            else capabilities[signature] = { status, reason, testedAt: new Date().toISOString() };
             localStorage.setItem(MULTIMODAL_CAPABILITIES_STORAGE_KEY, JSON.stringify(capabilities));
         } catch (_) { /* Capability cache is optional. */ }
     }
@@ -2524,21 +2581,18 @@ function setMultimodalCapability(status, reason = '', persist = false) {
 
 function multimodalUnsupportedResponse(status, text) {
     return [400, 415, 422].includes(status)
-        && /image|vision|multimodal|image_url|inline.?data|content.?type|base64|media.?type|图片|多模态/i.test(text);
+        && /image|vision|multimodal|inline.?data|图片|图像|多模态/i.test(text)
+        && /not support|unsupported|not allowed|not accept|doesn't support|only supports? text|text.only|not enabled|不支持|不接受|仅支持文本|不允许/i.test(text);
 }
 
 async function testMultimodalCapability() {
-    if (currentLocalTool()) {
-        setMultimodalCapability('unsupported', '本机桥接尚未开放图片输入', true);
-        return { supported: false, reason: '本机桥接尚未开放图片输入' };
-    }
     const probeMessages = [{
         role: 'user',
         content: '仅回复 OK',
         images: [{ name: 'capability-test.png', type: 'image/png', data: MULTIMODAL_TEST_IMAGE_BASE64 }]
     }];
     const { url, upstreamUrl, headers } = prepareRequest(elements.chatPath.value, false);
-    const body = buildRequestBody(probeMessages, false, { maxTokens: 2 });
+    const body = buildRequestBody(probeMessages, false, { maxTokens: 16 });
     state.inspector.request = prettyJson({
         method: 'POST',
         url: maskedUrl(url),
@@ -2562,16 +2616,16 @@ async function testMultimodalCapability() {
     state.inspector.response = prettyJson(payload || `HTTP ${response.status}`);
     renderInspector();
     if (response.ok) {
-        setMultimodalCapability('supported', '实际图片请求成功', true);
+        if (!payload || typeof payload !== 'object' || payload.error ||
+            !normalizeResponse(payload, elements.protocol.value).text.trim()) {
+            throw new ApiError(getErrorMessage(payload, '图片检查未收到有效回复'), response.status);
+        }
         return { supported: true, reason: '实际图片请求成功' };
     }
-    const errorText = typeof payload === 'string' ? payload : JSON.stringify(payload);
-    if (multimodalUnsupportedResponse(response.status, errorText)) {
-        const reason = getErrorMessage(payload, '当前模型不支持图片输入');
-        setMultimodalCapability('unsupported', reason, true);
+    const reason = getErrorMessage(payload, '');
+    if (multimodalUnsupportedResponse(response.status, reason)) {
         return { supported: false, reason };
     }
-    setMultimodalCapability('unknown');
     throw new ApiError(getErrorMessage(payload, `多模态检查失败（HTTP ${response.status}）`), response.status);
 }
 
@@ -3406,7 +3460,7 @@ function getErrorMessage(payload, fallback) {
     return payload.error?.message || payload.error?.detail || payload.message || payload.detail || fallback;
 }
 
-async function executeRequest(messages, { stream, maxTokens, onDelta } = {}) {
+async function executeRequest(messages, { stream, maxTokens, onDelta, controller = new AbortController() } = {}) {
     const useStream = stream ?? elements.stream.checked;
     const { url, upstreamUrl, headers } = prepareRequest(elements.chatPath.value, useStream);
     const body = buildRequestBody(messages, useStream, { maxTokens });
@@ -3425,7 +3479,7 @@ async function executeRequest(messages, { stream, maxTokens, onDelta } = {}) {
     renderInspector();
     elements.requestProtocol.textContent = elements.protocol.value;
 
-    state.controller = new AbortController();
+    state.controller = controller;
     syncControls();
     const startedAt = performance.now();
     let response;
@@ -3695,56 +3749,101 @@ async function testConnection() {
         await testLocalCodexConnection();
         return;
     }
-    const path = elements.modelsPath.value.trim();
     try {
         validateConfiguration();
-        if (path) new URL(buildUrl(path, false, true));
     } catch (error) {
         showToast(error.message, true);
         return;
     }
+
+    const path = elements.modelsPath.value.trim();
+    const signature = JSON.stringify(captureSettings());
+    const controller = new AbortController();
+    const startedAt = performance.now();
+    const report = elements.connectionReport;
+    let text = '检查中';
+    let files = '未检查';
+    let list = path ? '未检查' : '未配置';
+    let stage = '文字';
+    const render = () => {
+        report.hidden = false;
+        report.textContent = `文字聊天 · ${text}\n附件 · ${files}\n模型列表 · ${list}`;
+    };
+    const checkCurrent = () => {
+        if (controller.signal.aborted || signature !== JSON.stringify(captureSettings())) {
+            throw new DOMException('连接设置已更改', 'AbortError');
+        }
+    };
+    const problem = error => error.status ? `HTTP ${error.status}` : '检查失败';
     setBusy(true);
     setConnectionState('idle', '检查中', '');
-    const startedAt = performance.now();
+    render();
     try {
-        state.controller = new AbortController();
-        syncControls();
+        // Use the same protocol and streaming setting as a normal chat, with
+        // no history, System prompt, user draft or conversation side effects.
+        const reply = await executeRequest([{ role: 'user', content: '仅回复 OK' }],
+            { maxTokens: 16, controller });
+        checkCurrent();
+        if (!reply.text?.trim()) throw new Error('文字检查未收到有效回复');
+        text = '可用';
+        stage = '附件';
+        files = '检查中';
+        state.controller = controller;
+        render();
+        const result = await testMultimodalCapability();
+        checkCurrent();
+        files = result.supported ? '支持' : '不支持';
+        stage = '模型列表';
         if (path) {
+            list = '检查中';
+            render();
             const { url, upstreamUrl, headers } = prepareRequest(path, false);
             delete headers['Content-Type'];
             state.inspector.request = prettyJson({
-                method: 'GET',
-                url: maskedUrl(url),
+                method: 'GET', url: maskedUrl(url),
                 ...(elements.proxy.checked ? { upstreamUrl: maskedUrl(upstreamUrl) } : {}),
                 headers: maskedHeaders(headers)
             });
-            state.inspector.events = '先检查模型列表，再发送极小图片验证多模态';
+            state.inspector.events = '单独检查模型列表';
             renderInspector();
-            elements.requestProtocol.textContent = elements.protocol.value;
-            const response = await fetch(url, { headers, signal: state.controller.signal });
+            const response = await fetch(url, { headers, signal: controller.signal });
             const raw = await response.text();
+            checkCurrent();
             let payload;
             try { payload = JSON.parse(raw); } catch (_) { payload = raw; }
             elements.httpStatus.textContent = String(response.status);
             state.inspector.response = prettyJson(payload || `HTTP ${response.status}`);
             renderInspector();
-            if (!response.ok) throw new ApiError(getErrorMessage(payload, `HTTP ${response.status}`), response.status);
+            if ([404, 405, 501].includes(response.status)) list = `不可用（HTTP ${response.status}）`;
+            else if (!response.ok) throw new ApiError(getErrorMessage(payload, `HTTP ${response.status}`), response.status);
+            else if (payload?.error || !extractModels(payload).length) throw new Error('模型列表响应无效');
+            else list = '可用';
         }
-        const multimodal = await testMultimodalCapability();
+        setMultimodalCapability(result.supported ? 'supported' : 'unsupported', result.reason, true);
         const duration = Math.round(performance.now() - startedAt);
         elements.duration.textContent = `${duration} ms`;
-        setConnectionState('success', multimodal.supported ? '连接正常 · 支持附件' : '连接正常 · 不支持附件', `${duration} ms`);
-        showToast(multimodal.supported
-            ? `连接成功 · 已验证多模态 · ${duration} ms`
-            : `连接成功 · 当前模型不显示附件按钮 · ${duration} ms`);
+        const summary = `文字可用 · ${files}附件`;
+        setConnectionState('success', summary, `${duration} ms`);
+        showToast(list.startsWith('不可用') ? `${summary} · 模型列表${list}` : summary);
     } catch (error) {
-        if (error.name !== 'AbortError') {
-            setMultimodalCapability('unknown');
-            const message = describeError(error);
-            setConnectionState('error', '连接失败', '');
-            showToast(message, true);
+        if (error.name === 'AbortError' || signature !== JSON.stringify(captureSettings())) {
+            report.hidden = true;
+            setConnectionState('idle', '检查已取消', '');
+            return;
         }
+        const detail = problem(error);
+        if (stage === '文字') text = detail;
+        if (stage === '附件') files = `未确认（${detail}）`;
+        if (stage === '模型列表') {
+            list = detail;
+            files += '（检查未完成，暂不可用）';
+        }
+        setMultimodalCapability('unknown', '', true);
+        const summary = stage === '文字' ? '文字检查失败' : `文字可用 · ${stage}检查失败`;
+        setConnectionState('error', summary, '');
+        showToast(`${summary}：${describeError(error)}`, true);
     } finally {
+        if (!report.hidden) render();
         state.controller = null;
         setBusy(false);
     }
@@ -4078,7 +4177,7 @@ async function buildConversationBackup() {
 
 async function exportAllConversations() {
     if (state.busy || state.chatBackupBusy) return;
-    if (/; wv\)/i.test(navigator.userAgent) && new URLSearchParams(location.search).get('shell') === 'v33-r2') {
+    if (/; wv\)/i.test(navigator.userAgent) && ['v33-r2', 'v34'].includes(new URLSearchParams(location.search).get('shell'))) {
         showToast('请用 APK 顶部“站点与备份”菜单 → 保存完整备份，保存后可在正式域名导入');
         return;
     }

@@ -1,7 +1,7 @@
 const PROXY_PATH = '/api/proxy';
 const STATUS_PATH = '/api/status';
 const WORKER_VERSION = 'proxy-6';
-const APP_VERSION = 'v33';
+const APP_VERSION = 'v34';
 const MAX_REQUEST_BYTES = 20 * 1024 * 1024;
 
 const BLOCKED_REQUEST_HEADERS = new Set([
@@ -133,7 +133,7 @@ async function assetResponse(request, env) {
     const response = await env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const acceptsHtml = request.headers.get('Accept')?.includes('text/html');
-    const isAndroidApk = /^\/assets\/AI-Shakedown-Console-v(?:30|31|33)-debug\.apk$/.test(url.pathname);
+    const isAndroidApk = /^\/assets\/AI-Shakedown-Console-v(?:30|31|33|34)-debug\.apk$/.test(url.pathname);
     const isDocument = !isAndroidApk && (url.pathname === '/' || url.pathname.endsWith('.html') || acceptsHtml);
     const isAgentIndex = url.pathname === '/agents/index.json';
     const isAgentContent = url.pathname.startsWith('/agents/content/');

@@ -33,8 +33,8 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 public final class MainActivity extends Activity {
-    private static final String APP_URL = "https://ai-chat.xincreates.com/?source=android&shell=v33-r2";
-    private static final String LEGACY_URL = "https://ai-shakedown-console.pages.dev/?source=android&shell=v33-r2";
+    private static final String APP_URL = "https://ai-chat.xincreates.com/?source=android&shell=v34";
+    private static final String LEGACY_URL = "https://ai-shakedown-console.pages.dev/?source=android&shell=v34";
     private static final String TRUSTED_SCHEME = "https";
     private static final String TRUSTED_HOST = "ai-chat.xincreates.com";
     private static final String LEGACY_HOST = "ai-shakedown-console.pages.dev";
@@ -88,7 +88,10 @@ public final class MainActivity extends Activity {
     private void applySystemBarInsets(View root) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
         root.setOnApplyWindowInsetsListener((view, windowInsets) -> {
-            int handledTypes = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
+            int handledTypes = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                | WindowInsets.Type.ime();
+            // The union uses the maximum on each edge. Pass zero for the handled
+            // types so WebView does not subtract the same keyboard a second time.
             Insets safeInsets = windowInsets.getInsets(handledTypes);
             view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom);
             return new WindowInsets.Builder(windowInsets)

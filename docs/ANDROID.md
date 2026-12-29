@@ -1,17 +1,17 @@
 # Android APK 使用与构建
 
-v33-r2 默认打开 `https://ai-chat.xincreates.com/?source=android&shell=v33-r2`。包名和固定签名不变，versionCode 为 34，可覆盖安装固定签名线的旧版；无需卸载或清除应用数据。旧 Pages 地址的数据仍保存在原 WebView Origin，未删除、未自动合并到新域名。
+v34 候选默认打开 `https://ai-chat.xincreates.com/?source=android&shell=v34`。包名和固定签名不变，versionCode 为 35，可覆盖安装固定签名线的旧版；无需卸载或清除应用数据。旧 Pages 地址的数据仍保存在原 WebView Origin，未删除、未自动合并到新域名。
 
 ## 安装与更新
 
-从网页设置中的“Android APK”下载，或使用 [`AI-Shakedown-Console-v33-debug.apk`](../assets/AI-Shakedown-Console-v33-debug.apk)。这是侧载 Debug APK，不是 Play 商店发布包。
+从网页设置中的“Android APK”下载，或使用 [`AI-Shakedown-Console-v34-debug.apk`](../assets/AI-Shakedown-Console-v34-debug.apk)。这是侧载 Debug APK，不是 Play 商店发布包。
 
 网页的“发现内容更新 → 立即刷新”更新的是网页/PWA，不会修改已安装 APK 的内置地址。默认域名与原生备份菜单需要覆盖安装此 APK 后才生效。
 
-v33-r2 APK 的 SHA-256：
+v34 APK 的 SHA-256：
 
 ```text
-885b1d3f4f894ce9506f44a99813998bd1481cf98752557e2dfb0579e441b034
+52ba1d68b5ffcb76cabd1e9de2dff72132757764574524dc5f15d4932bfb66f6
 ```
 
 固定签名证书 SHA-256：
@@ -50,8 +50,8 @@ v33-r2 APK 的 SHA-256：
 - 仅申请 `INTERNET`，不增加相机、麦克风、定位或广泛存储权限；附件由系统文件选择器提供，备份由系统文档保存器提供。
 - 应用内仅接受正式域名和保留的旧 Pages HTTPS Origin，其他 HTTP(S) 链接交给系统浏览器；本机 CLI 桥接仍只支持桌面。
 - 明文 HTTP、混合内容、第三方 Cookie、网页弹窗和网页权限请求保持禁止；证书错误停止加载。
-- Android 15+ 继续处理系统栏与刘海 Insets，键盘使用 `adjustResize`。
-- 构建、Lint、签名和 ZIP 对齐已检查；浏览器已回归更新、排版、图片与跨 Origin 数据迁移。消息端口的浏览器测试使用测试端点模拟原生握手；Android 真机覆盖升级、系统文档保存器、软键盘和触摸手势仍需单独验收。
+- Android 15+ 对系统栏、刘海和 IME 取每边最大占位，在根布局应用后将这些 Insets 置零传给 WebView。保留 `adjustResize`。网页按可视区的高度和顶部偏移适配。
+- v33-r2 构建、Lint、签名和 ZIP 对齐已检查；浏览器已回归更新、排版、图片与跨 Origin 数据迁移。消息端口的浏览器测试使用测试端点模拟原生握手；Android 真机覆盖升级、系统文档保存器、软键盘和触摸手势仍需单独验收。
 
 ## 维护者构建
 

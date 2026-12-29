@@ -20,8 +20,8 @@ android {
         applicationId 'com.forcemind.aishakedownconsole'
         minSdk 24
         targetSdk 35
-        versionCode 34
-        versionName 'v33-r2'
+        versionCode 35
+        versionName 'v34'
     }
 
     signingConfigs {
