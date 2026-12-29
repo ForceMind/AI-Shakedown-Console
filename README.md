@@ -24,7 +24,7 @@
 
 AI Shakedown Console 的网页版本是无需构建步骤的多协议 AI 工作台。它既能直接连接 OpenAI Compatible、Anthropic 和 Gemini API，也能通过安全的本机桥接复用已经登录的 Codex、Antigravity、Gemini CLI、Claude Code 与 OpenCode；`android/` 另提供需要 Android 工具链的轻量 APK 壳。
 
-当前分支为 v34 候选，修复手机输入区、参数开关与连接检查。正式站点仍为 v33-r2。Android APK 保留包名、签名、自定义域名和旧地址数据入口。
+正式站点已更新到 v34，修复手机输入区、参数开关与连接检查。Android APK 保留包名、签名、自定义域名和旧地址数据入口。
 
 ## 为什么使用它
 
@@ -160,7 +160,7 @@ scripts/                             智能体角色库导入工具
 
 ## 项目状态
 
-v33-r2 已部署到正式站点，通过桌面/手机视口回归、图片查看、Service Worker 更新失败回退、跨 Origin 备份恢复及线上资源核对。APK 使用原签名，默认正式域名，旧地址数据仍可通过原生菜单访问与导出。Android 真机覆盖安装、系统文件保存器、软键盘及双指手势仍未验收。设计范围与交付记录见 [UI 改版记录](./docs/UI-REDESIGN.md)。
+v34 已部署到正式站点，已核对网页、PWA 缓存版本和 APK 下载内容。APK 使用原签名，默认正式域名，旧地址数据仍可通过原生菜单访问与导出。Android 真机覆盖安装、系统文件保存器、软键盘及双指手势仍未验收。设计范围与交付记录见 [UI 改版记录](./docs/UI-REDESIGN.md)。
 
 暂不纳入本版本的方向包括：包含连接配置的加密整站迁移、账号云同步、自动化端到端回归，以及由 Tauri 管理本机进程的原生桌面版。详见 [架构说明中的演进边界](./docs/ARCHITECTURE.md#演进边界)。
 

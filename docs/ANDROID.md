@@ -1,6 +1,6 @@
 # Android APK 使用与构建
 
-v34 候选默认打开 `https://ai-chat.xincreates.com/?source=android&shell=v34`。包名和固定签名不变，versionCode 为 35，可覆盖安装固定签名线的旧版；无需卸载或清除应用数据。旧 Pages 地址的数据仍保存在原 WebView Origin，未删除、未自动合并到新域名。
+v34 默认打开 `https://ai-chat.xincreates.com/?source=android&shell=v34`。包名和固定签名不变，versionCode 为 35，可覆盖安装固定签名线的旧版；无需卸载或清除应用数据。旧 Pages 地址的数据仍保存在原 WebView Origin，未删除、未自动合并到新域名。
 
 ## 安装与更新
 

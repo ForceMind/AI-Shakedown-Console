@@ -130,7 +130,7 @@ Windows 下载物是 `.cmd`：它用 `%~f0` 读取自身 marker 后的明文 Pow
 - 绕过所有 `/api/` 请求；
 - 新版本激活时删除旧项目缓存。
 
-当前候选网页、shell/runtime 缓存版本为 v34，APK 下载为 `AI-Shakedown-Console-v34-debug.apk?v=34`。Service Worker 注册保持 `updateViaCache: "none"`。更新前核对草稿持久化，阻止生成/备份中刷新及重复激活；过期窗口在更新、原生站点切换和导出前被拒绝写回旧快照。此保护不提供通用多窗口编辑自动合并。
+正式网页、shell/runtime 缓存版本为 v34，APK 下载为 `AI-Shakedown-Console-v34-debug.apk?v=34`。Service Worker 注册保持 `updateViaCache: "none"`。更新前核对草稿持久化，阻止生成/备份中刷新及重复激活；过期窗口在更新、原生站点切换和导出前被拒绝写回旧快照。此保护不提供通用多窗口编辑自动合并。
 
 导航缓存读取异常回退网络；运行时资源缓存写入失败仍返回成功网络响应。强制刷新遇到 HTTP 错误时可使用完好缓存外壳；缓存的重定向响应被规范化后再用于导航。
 

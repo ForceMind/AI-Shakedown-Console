@@ -148,4 +148,10 @@
 
 - Android versionCode 35，lintDebug 和 assembleDebug 通过，Lint 为 0 错误、2 警告（安全浏览 API 兼容、根背景重复绘制）。固定签名、ZIP 对齐、包名与双域名已检查。根目录和 assets 的 AI-Shakedown-Console-v34-debug.apk 均为 45,887 字节，SHA-256 见 Android 指南。
 - AI-Shakedown-Console-cf-pages-worker-v34.zip 共 421 文件、2,884,507 字节。清单、逐文件字节、PWA 图标与文档链接已核对。SHA-256 为 99c8dfe31899f8e272c5f34119a24cbf5c3d91cc09ae89b29fd2da1dcbb76084。
-- 分支 ui-chatgpt，未部署。APK 打开正式域名，网页修复要部署 v34 后才会在该域名生效。尚未真机验收键盘、覆盖安装与真实服务。
+- 候选阶段已将实现提交 `c53e567` 同步至 `ui-chatgpt`。
+
+### v34 正式发布（2026-12-28）
+
+- 经授权将上述 421 文件的验收包发布到 Cloudflare Pages 原项目。正式入口 <https://ai-chat.xincreates.com/>，部署快照 <https://6130f78c.ai-shakedown-console.pages.dev/>。未合并 Git 分支。
+- 正式域名、旧 Pages 地址和快照各核对 9 项，涵盖首页、Android 入口、脚本、样式、Service Worker、manifest、APK、智能体索引和 API 状态。正式域名两个入口的 HTML 只多出 Cloudflare 统计标签和换行，使用 Android WebView 请求头也已核对。其余静态内容与部署包对应文件一致。
+- Worker 返回 v34 / proxy-6，静态资源绑定正常。同域代理白名单与部署前一致，未配置。APK 下载文件为 45,887 字节，哈希与签名包一致。Android 覆盖安装、软键盘和真实服务由用户真机测试。

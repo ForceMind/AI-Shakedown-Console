@@ -67,7 +67,7 @@ Worker 只允许 HTTPS 上游、GET/POST 方法和不超过 20 MiB 的请求体�
 
 ## 手动创建发布包
 
-`v34` 部署包（候选，尚未部署）：
+`v34` 部署包（已部署到正式域名）：
 
 ```bash
 zip -r AI-Shakedown-Console-cf-pages-worker-v34.zip \
@@ -98,7 +98,7 @@ zip -r AI-Shakedown-Console-cf-pages-worker-v34.zip \
 
 若发布候选仍显示为同一个 `v34`，不要改公开版本号或 ZIP 名称；应把 Service Worker 的 shell/runtime 缓存修订从 `v34-rN` 增加到新的 `rN`，同时保持预缓存资源查询参数与 `index.html` 一致。注册必须保留 `updateViaCache: "none"`，否则已安装 PWA 可能继续使用 HTTP 缓存中的旧 Service Worker 脚本。
 
-当前 `ui-chatgpt` 网页与 APK 候选统一为 `v34`，shell/runtime 缓存为 v34，自有资源查询参数为 34，APK 下载及预缓存为 `AI-Shakedown-Console-v34-debug.apk?v=34`。Android versionCode 35 / versionName v34，默认使用自定义域名并保留旧地址恢复菜单。浏览器回归记录见 UI 改版记录；Android 真机验收单列。
+当前 `ui-chatgpt` 网页与 APK 统一为 `v34`，shell/runtime 缓存为 v34，自有资源查询参数为 34，APK 下载及预缓存为 `AI-Shakedown-Console-v34-debug.apk?v=34`。Android versionCode 35 / versionName v34，默认使用自定义域名并保留旧地址恢复菜单。浏览器回归记录见 UI 改版记录；Android 真机验收单列。
 
 ## Android APK 构建
 
