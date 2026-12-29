@@ -9,15 +9,15 @@ const source = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'assets/service-worker.js'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/manifest.webmanifest'), 'utf8'));
-assert.match(source, /const APP_VERSION = 'v34'/);
-assert.match(fs.readFileSync(path.join(root, '_worker.js'), 'utf8'), /const APP_VERSION = 'v34'/);
-assert.match(fs.readFileSync(path.join(root, 'assets/local-codex-bridge.mjs'), 'utf8'), /const BRIDGE_VERSION = 'v34'/);
-assert.match(serviceWorker, /shell-v34/);
-assert.match(serviceWorker, /runtime-v34/);
-for (const asset of ['script.js?v=34', 'style.css?v=34', 'assets/manifest.webmanifest?v=34']) {
+assert.match(source, /const APP_VERSION = 'v34-r2'/);
+assert.match(fs.readFileSync(path.join(root, '_worker.js'), 'utf8'), /const APP_VERSION = 'v34-r2'/);
+assert.match(fs.readFileSync(path.join(root, 'assets/local-codex-bridge.mjs'), 'utf8'), /const BRIDGE_VERSION = 'v34-r2'/);
+assert.match(serviceWorker, /shell-v34-r2/);
+assert.match(serviceWorker, /runtime-v34-r2/);
+for (const asset of ['script.js?v=34-r2', 'style.css?v=34-r2', 'assets/manifest.webmanifest?v=34-r2']) {
     assert.ok(html.includes(asset) && serviceWorker.includes(asset), `Mismatched precache URL: ${asset}`);
 }
-assert.ok(manifest.icons.every((icon) => icon.src.endsWith('?v=34')));
+assert.ok(manifest.icons.every((icon) => icon.src.endsWith('?v=34-r2')));
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
 for (const [, id] of source.matchAll(/\$\('([^']+)'\)/g)) {

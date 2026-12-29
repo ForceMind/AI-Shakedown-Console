@@ -8,7 +8,7 @@ const DEFAULT_BUILT_IN_AGENT_COUNT = 388;
 const MAX_LOCAL_IMPORT_FILES = 200;
 const MAX_LOCAL_IMPORT_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_LOCAL_IMPORT_TOTAL_BYTES = 60 * 1024 * 1024;
-const APP_VERSION = 'v34';
+const APP_VERSION = 'v34-r2';
 const LOCAL_CODEX_SESSION_KEY = 'ai-shakedown-console.local-codex.v1';
 const HELP_INTRO_STORAGE_KEY = 'ai-shakedown-console.help-intro.v1';
 const PWA_IME_NOTICE_STORAGE_KEY = 'ai-shakedown-console.pwa-ime-notice.v1';
@@ -27,7 +27,7 @@ const MAX_ATTACHMENT_TOTAL_BYTES = 12 * 1024 * 1024;
 const MAX_PDF_PAGES = 100;
 const MAX_EXTRACTED_ATTACHMENT_CHARS = 500000;
 const MAX_REQUEST_BODY_BYTES = 20 * 1024 * 1024;
-const MULTIMODAL_TEST_IMAGE_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGElEQVR42mP8z8AARMAgYKSqhhGjgqgGACmXAh8+fdbZAAAAAElFTkSuQmCC';
+const MULTIMODAL_TEST_IMAGE_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAF0lEQVR4nGP4z8BAEiJN9aiGUQ1DSgMAkPn/Afnh+ngAAAAASUVORK5CYII=';
 const LOCAL_CODEX_DEFAULT_PORT = 4510;
 const LOCAL_BRIDGE_PORT_SCAN_LIMIT = 100;
 const LOCAL_BRIDGE_DISCOVERY_MS = 10 * 60 * 1000;
@@ -1063,7 +1063,7 @@ async function initializePwa() {
     if (new URLSearchParams(window.location.search).has('no-sw')) return;
     if (!('serviceWorker' in navigator) || !globalThis.isSecureContext) return;
     try {
-        const assetVersion = '34';
+        const assetVersion = '34-r2';
         const registration = await navigator.serviceWorker.register(`/assets/service-worker.js?v=${assetVersion}`, {
             scope: '/',
             updateViaCache: 'none'
@@ -1535,7 +1535,7 @@ async function downloadLocalCodexLauncher() {
     try {
         const token = createLocalCodexToken();
         const port = LOCAL_CODEX_DEFAULT_PORT + crypto.getRandomValues(new Uint16Array(1))[0] % 90;
-        const assetVersion = '34';
+        const assetVersion = '34-r2';
         const bridgeUrl = new URL(`assets/local-codex-bridge.mjs?v=${assetVersion}`, window.location.href);
         const returnUrl = new URL(window.location.href);
         returnUrl.search = '';
@@ -2585,48 +2585,22 @@ function multimodalUnsupportedResponse(status, text) {
         && /not support|unsupported|not allowed|not accept|doesn't support|only supports? text|text.only|not enabled|不支持|不接受|仅支持文本|不允许/i.test(text);
 }
 
-async function testMultimodalCapability() {
+async function testMultimodalCapability(controller) {
     const probeMessages = [{
         role: 'user',
         content: '仅回复 OK',
         images: [{ name: 'capability-test.png', type: 'image/png', data: MULTIMODAL_TEST_IMAGE_BASE64 }]
     }];
-    const { url, upstreamUrl, headers } = prepareRequest(elements.chatPath.value, false);
-    const body = buildRequestBody(probeMessages, false, { maxTokens: 16 });
-    state.inspector.request = prettyJson({
-        method: 'POST',
-        url: maskedUrl(url),
-        ...(elements.proxy.checked ? { upstreamUrl: maskedUrl(upstreamUrl) } : {}),
-        headers: maskedHeaders(headers),
-        purpose: '多模态能力检查',
-        body: inspectorSafeBody(body)
-    });
-    state.inspector.events = '多模态检查使用 16×16 像素测试图片和极短回复';
-    renderInspector();
-    const response = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-        signal: state.controller?.signal
-    });
-    const raw = await response.text();
-    let payload = raw;
-    try { payload = JSON.parse(raw); } catch (_) { /* Keep the provider error text. */ }
-    elements.httpStatus.textContent = String(response.status);
-    state.inspector.response = prettyJson(payload || `HTTP ${response.status}`);
-    renderInspector();
-    if (response.ok) {
-        if (!payload || typeof payload !== 'object' || payload.error ||
-            !normalizeResponse(payload, elements.protocol.value).text.trim()) {
-            throw new ApiError(getErrorMessage(payload, '图片检查未收到有效回复'), response.status);
-        }
+    try {
+        const reply = await executeRequest(probeMessages, { maxTokens: 16, controller });
+        if (!reply.text?.trim()) throw new Error('图片检查未收到有效回复');
         return { supported: true, reason: '实际图片请求成功' };
+    } catch (error) {
+        if (multimodalUnsupportedResponse(error.status, error.message)) {
+            return { supported: false, reason: error.message };
+        }
+        throw error;
     }
-    const reason = getErrorMessage(payload, '');
-    if (multimodalUnsupportedResponse(response.status, reason)) {
-        return { supported: false, reason };
-    }
-    throw new ApiError(getErrorMessage(payload, `多模态检查失败（HTTP ${response.status}）`), response.status);
 }
 
 function updateRuntimeContext() {
@@ -3427,8 +3401,11 @@ async function hydrateRequestMessages(messages) {
 }
 
 function inspectorSafeBody(body) {
-    return JSON.parse(JSON.stringify(body, (key, value) => {
-        if (key === 'data' && typeof value === 'string' && value.length > 256) return `[已隐藏 ${value.length} 字符的附件数据]`;
+    return JSON.parse(JSON.stringify(body, function (key, value) {
+        if (key === 'data' && typeof value === 'string' &&
+            (value.length > 256 || /^image\//.test(this.media_type || this.mimeType || ''))) {
+            return `[已隐藏 ${value.length} 字符的附件数据]`;
+        }
         if (key === 'url' && typeof value === 'string' && value.startsWith('data:image/')) {
             return `[${value.slice(5, value.indexOf(';'))} 图片数据已隐藏]`;
         }
@@ -3511,6 +3488,7 @@ async function executeRequest(messages, { stream, maxTokens, onDelta, controller
                 throw new ApiError(`服务端未返回 JSON：${raw.slice(0, 300)}`, response.status);
             }
             state.inspector.response = prettyJson(payload);
+            if (payload?.error) throw new ApiError(getErrorMessage(payload, '服务端返回错误'), response.status);
             result = normalizeResponse(payload, elements.protocol.value);
             if (onDelta && result.text) onDelta(result.text, true);
         }
@@ -3774,7 +3752,8 @@ async function testConnection() {
             throw new DOMException('连接设置已更改', 'AbortError');
         }
     };
-    const problem = error => error.status ? `HTTP ${error.status}` : '检查失败';
+    const problem = error => error.status >= 400 ? `HTTP ${error.status}` : '检查失败';
+    let imageError;
     setBusy(true);
     setConnectionState('idle', '检查中', '');
     render();
@@ -3788,36 +3767,52 @@ async function testConnection() {
         text = '可用';
         stage = '附件';
         files = '检查中';
-        state.controller = controller;
         render();
-        const result = await testMultimodalCapability();
+        let result;
+        try {
+            result = await testMultimodalCapability(controller);
+        } catch (error) {
+            checkCurrent();
+            if (error.name === 'AbortError') throw error;
+            imageError = error;
+        }
         checkCurrent();
-        files = result.supported ? '支持' : '不支持';
+        files = imageError ? `未确认（${problem(imageError)}）` : result.supported ? '支持' : '不支持';
         stage = '模型列表';
         if (path) {
+            state.controller = controller;
             list = '检查中';
             render();
             const { url, upstreamUrl, headers } = prepareRequest(path, false);
             delete headers['Content-Type'];
-            state.inspector.request = prettyJson({
-                method: 'GET', url: maskedUrl(url),
-                ...(elements.proxy.checked ? { upstreamUrl: maskedUrl(upstreamUrl) } : {}),
-                headers: maskedHeaders(headers)
-            });
-            state.inspector.events = '单独检查模型列表';
-            renderInspector();
+            // Keep the failing image request available for diagnostics.
+            if (!imageError) {
+                state.inspector.request = prettyJson({
+                    method: 'GET', url: maskedUrl(url),
+                    ...(elements.proxy.checked ? { upstreamUrl: maskedUrl(upstreamUrl) } : {}),
+                    headers: maskedHeaders(headers)
+                });
+                state.inspector.events = '单独检查模型列表';
+                renderInspector();
+            }
             const response = await fetch(url, { headers, signal: controller.signal });
             const raw = await response.text();
             checkCurrent();
             let payload;
             try { payload = JSON.parse(raw); } catch (_) { payload = raw; }
-            elements.httpStatus.textContent = String(response.status);
-            state.inspector.response = prettyJson(payload || `HTTP ${response.status}`);
-            renderInspector();
+            if (!imageError) {
+                elements.httpStatus.textContent = String(response.status);
+                state.inspector.response = prettyJson(payload || `HTTP ${response.status}`);
+                renderInspector();
+            }
             if ([404, 405, 501].includes(response.status)) list = `不可用（HTTP ${response.status}）`;
             else if (!response.ok) throw new ApiError(getErrorMessage(payload, `HTTP ${response.status}`), response.status);
             else if (payload?.error || !extractModels(payload).length) throw new Error('模型列表响应无效');
             else list = '可用';
+        }
+        if (imageError) {
+            stage = '附件';
+            throw imageError;
         }
         setMultimodalCapability(result.supported ? 'supported' : 'unsupported', result.reason, true);
         const duration = Math.round(performance.now() - startedAt);
@@ -3836,12 +3831,14 @@ async function testConnection() {
         if (stage === '附件') files = `未确认（${detail}）`;
         if (stage === '模型列表') {
             list = detail;
-            files += '（检查未完成，暂不可用）';
+            if (!imageError) files += '（检查未完成，暂不可用）';
         }
         setMultimodalCapability('unknown', '', true);
-        const summary = stage === '文字' ? '文字检查失败' : `文字可用 · ${stage}检查失败`;
+        const summary = imageError ? '文字可用 · 附件未确认'
+            : stage === '文字' ? '文字检查失败' : `文字可用 · ${stage}检查失败`;
         setConnectionState('error', summary, '');
-        showToast(`${summary}：${describeError(error)}`, true);
+        showToast(imageError ? `${summary}（${problem(imageError)}），可继续文字聊天`
+            : `${summary}：${describeError(error)}`, true);
     } finally {
         if (!report.hidden) render();
         state.controller = null;

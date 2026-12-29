@@ -1,18 +1,18 @@
 const CACHE_PREFIX = 'ai-shakedown-console-';
-const SHELL_CACHE = `${CACHE_PREFIX}shell-v34`;
-const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v34`;
+const SHELL_CACHE = `${CACHE_PREFIX}shell-v34-r2`;
+const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v34-r2`;
 const APP_SHELL = [
     '/',
     '/index.html',
-    '/style.css?v=34',
-    '/script.js?v=34',
-    '/assets/manifest.webmanifest?v=34',
-    '/assets/favicon.svg?v=34',
-    '/assets/apple-touch-icon.png?v=34',
-    '/assets/icon-192.png?v=34',
-    '/assets/icon-512.png?v=34',
-    '/assets/icon-maskable-512.png?v=34',
-    '/assets/AI-Shakedown-Console-v34-debug.apk?v=34',
+    '/style.css?v=34-r2',
+    '/script.js?v=34-r2',
+    '/assets/manifest.webmanifest?v=34-r2',
+    '/assets/favicon.svg?v=34-r2',
+    '/assets/apple-touch-icon.png?v=34-r2',
+    '/assets/icon-192.png?v=34-r2',
+    '/assets/icon-512.png?v=34-r2',
+    '/assets/icon-maskable-512.png?v=34-r2',
+    '/assets/AI-Shakedown-Console-v34-debug.apk?v=34-r2',
     '/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3',
     '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
     '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff',

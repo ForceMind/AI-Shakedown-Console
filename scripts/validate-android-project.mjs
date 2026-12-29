@@ -76,13 +76,13 @@ const webApkPath = path.join(root, 'assets', 'AI-Shakedown-Console-v34-debug.apk
 const webApk = fs.readFileSync(webApkPath);
 const webApkSha256 = crypto.createHash('sha256').update(webApk).digest('hex');
 assert.equal(webApkSha256, '52ba1d68b5ffcb76cabd1e9de2dff72132757764574524dc5f15d4932bfb66f6');
-assert.match(page, /href="assets\/AI-Shakedown-Console-v34-debug\.apk\?v=34"/);
+assert.match(page, /href="assets\/AI-Shakedown-Console-v34-debug\.apk\?v=34-r2"/);
 assert.match(page, /<details class="advanced-settings utility-settings backup-disclosure"/);
 assert.match(page, /<details class="advanced-settings utility-settings android-apk-disclosure"/);
 assert.doesNotMatch(page, /<details class="advanced-settings utility-settings (?:backup|android-apk)-disclosure"[^>]*\sopen(?:\s|>|=)/);
 assert.match(styles, /\.utility-settings-content \.secondary-button\s*\{[^}]*width:\s*100%/s);
-assert.match(serviceWorker, /shell-v34/);
-assert.match(serviceWorker, /AI-Shakedown-Console-v34-debug\.apk\?v=34/);
+assert.match(serviceWorker, /shell-v34-r2/);
+assert.match(serviceWorker, /AI-Shakedown-Console-v34-debug\.apk\?v=34-r2/);
 
 for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
     const icon = path.join(root, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`);

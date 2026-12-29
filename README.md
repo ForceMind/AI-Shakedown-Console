@@ -4,7 +4,7 @@
   <p><strong>在一个干净的网页里，连接、检查并使用你的 AI 模型。</strong></p>
   <p>多协议 API 调试 · 本机 CLI 登录复用 · 智能体库 · 多对话 · PWA</p>
   <p>
-    <img alt="Version v34" src="https://img.shields.io/badge/version-v34-11795a?style=flat-square">
+    <img alt="Version v34-r2" src="https://img.shields.io/badge/version-v34--r2-11795a?style=flat-square">
     <img alt="PWA ready" src="https://img.shields.io/badge/PWA-ready-2f6f9f?style=flat-square">
     <img alt="Web build none" src="https://img.shields.io/badge/web_build-none-64716b?style=flat-square">
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-17211d?style=flat-square"></a>
@@ -24,7 +24,7 @@
 
 AI Shakedown Console 的网页版本是无需构建步骤的多协议 AI 工作台。它既能直接连接 OpenAI Compatible、Anthropic 和 Gemini API，也能通过安全的本机桥接复用已经登录的 Codex、Antigravity、Gemini CLI、Claude Code 与 OpenCode；`android/` 另提供需要 Android 工具链的轻量 APK 壳。
 
-正式站点已更新到 v34，修复手机输入区、参数开关与连接检查。Android APK 保留包名、签名、自定义域名和旧地址数据入口。
+网页 v34-r2 修复图片检测，文字和图片检查均沿用聊天的流式设置。Android APK 保留包名、签名、自定义域名和旧地址数据入口。
 
 ## 为什么使用它
 
@@ -160,7 +160,7 @@ scripts/                             智能体角色库导入工具
 
 ## 项目状态
 
-v34 已部署到正式站点，已核对网页、PWA 缓存版本和 APK 下载内容。APK 使用原签名，默认正式域名，旧地址数据仍可通过原生菜单访问与导出。Android 真机覆盖安装、系统文件保存器、软键盘及双指手势仍未验收。设计范围与交付记录见 [UI 改版记录](./docs/UI-REDESIGN.md)。
+网页与 PWA 更新到 v34-r2，Android APK 保持 v34。APK 使用原签名，默认正式域名，旧地址数据仍可通过原生菜单访问与导出。Android 真机覆盖安装、系统文件保存器、软键盘及双指手势仍未验收。设计范围与交付记录见 [UI 改版记录](./docs/UI-REDESIGN.md)。
 
 暂不纳入本版本的方向包括：包含连接配置的加密整站迁移、账号云同步、自动化端到端回归，以及由 Tauri 管理本机进程的原生桌面版。详见 [架构说明中的演进边界](./docs/ARCHITECTURE.md#演进边界)。
 

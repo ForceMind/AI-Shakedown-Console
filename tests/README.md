@@ -3,7 +3,7 @@
 `mock-server.mjs` 同时提供当前静态站点和三个无凭据模拟接口，用于在不调用真实模型的情况下验证：
 
 - OpenAI Compatible、Anthropic Messages、Gemini 的流式与非流式结构；
-- `vision-model` 接受图片，`text-model` 明确拒绝图片；
+- `vision-model` 接受图片，`text-model` 明确拒绝图片。OpenAI 兼容接口的 `image-500` 仅对图片检查返回 HTTP 500，模型列表与普通文字可用；
 - System 提示词是否映射到三类协议的正确字段；
 - `error-model` 的普通消息返回 500，用于验证失败保留和重试；
 - `/mock/assertions` 返回本次测试收到的协议、模型、System、图片和附件文字标记。
@@ -122,4 +122,4 @@ v32-r4 的 `tests/mobile-layout.html` 回归通过 7 组尺寸、583 项检查�
 
 `validate-backup-branches.mjs` 使用实际完整备份导入函数，覆盖被编辑掉的父消息、嵌套分支、父/子导入顺序、复制的旧消息 ID、旧引用回退、原记录和附件保留、重复导入、无效附件与持久化失败回滚。用 Node VM 和内存存储替身执行，不能替代跨 Origin、文件选择器和真实 IndexedDB 的浏览器测试。v32-r5 本轮的浏览器补验因工具禁用尚未完成。
 
-运行 `node scripts/validate-connection-check.mjs` 检查三协议文字与图片探测、列表缺失、明确拒图、模糊错误、取消、切换配置及草稿附件保留。使用模拟响应，不调用模型。
+运行 `node scripts/validate-connection-check.mjs` 检查三协议文字与图片探测、列表缺失、明确拒图、模糊错误、取消、切换配置及草稿附件保留。使用模拟响应，不调用模型。测试使用 Node.js 22.2+ 的 zlib.crc32，对从真实请求体提取的内置 PNG 校验各块 CRC、解压数据和全部像素，同时覆盖三协议流式与非流式请求。

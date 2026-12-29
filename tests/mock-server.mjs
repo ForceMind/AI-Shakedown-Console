@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkProbePng } from './check-probe-png.mjs';
 
 const root = normalize(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.env.TEST_PORT || 4173);
@@ -108,6 +109,14 @@ async function handleApi(request, response, url) {
         || url.searchParams.get('model') === 'text-model'
         || url.pathname.includes('/models/text-model:');
     if (/\/chat\/completions$/.test(url.pathname)) {
+        if (hasOpenAiImage(body.messages) && JSON.stringify(body).includes('仅回复 OK')) {
+            const url = body.messages[0].content.find(part => part.type === 'image_url').image_url.url;
+            checkProbePng(url.split(',')[1]);
+            if (body.model === 'image-500') {
+                sendJson(response, 500, { error: { message: 'upstream_error (request id: mock-500)' } });
+                return true;
+            }
+        }
         requestRecords.push({ protocol: 'openai', model: body.model, system: (body.messages || []).some((message) => message.role === 'system'), image: hasOpenAiImage(body.messages), stream: Boolean(body.stream), sampleText: JSON.stringify(body).includes('sample-notes.md') });
         if (body.model === 'error-model' && !JSON.stringify(body).includes('仅回复 OK')) {
             sendJson(response, 500, { error: { message: 'Deliberate retry test failure.' } });

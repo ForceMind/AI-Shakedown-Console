@@ -155,3 +155,15 @@
 - 经授权将上述 421 文件的验收包发布到 Cloudflare Pages 原项目。正式入口 <https://ai-chat.xincreates.com/>，部署快照 <https://6130f78c.ai-shakedown-console.pages.dev/>。未合并 Git 分支。
 - 正式域名、旧 Pages 地址和快照各核对 9 项，涵盖首页、Android 入口、脚本、样式、Service Worker、manifest、APK、智能体索引和 API 状态。正式域名两个入口的 HTML 只多出 Cloudflare 统计标签和换行，使用 Android WebView 请求头也已核对。其余静态内容与部署包对应文件一致。
 - Worker 返回 v34 / proxy-6，静态资源绑定正常。同域代理白名单与部署前一致，未配置。APK 下载文件为 45,887 字节，哈希与签名包一致。Android 覆盖安装、软键盘和真实服务由用户真机测试。
+
+## v34-r2 图片检查热修复
+
+1. 复现旧 PNG 损坏，修复样本、请求模式、列表续查和分项反馈。保留 v34 原生壳与签名。
+2. 验证真实 PNG、三协议请求和浏览器成功与失败路径，核对部署 ZIP。
+3. 验收通过后同步 ui-chatgpt，部署至正式域名并回读。
+
+步骤 1 已完成。v34 样本的 IDAT 校验失败，解压报 invalid distance too far back。替换为可解码的 16×16 RGB PNG。文字与图片共用聊天请求，附件未确认时保留诊断并继续读取已配置的列表。三协议流式、非流式和异常分支测试通过。
+
+步骤 2 浏览器已通过。旁边浏览器在独立本地 Origin 使用无凭据模拟服务，实际选择 icon-192.png、重开恢复草稿、发送并收到流式回答。图片 500 后列表仍可用、附件隐藏、纯文字再次发送成功。390×844 下核对 500 提示、明确拒图与非流式成功恢复入口。未调用用户的真实网关。
+
+发布包 AI-Shakedown-Console-cf-pages-worker-v34-r2.zip 共 421 文件、2,884,444 字节，SHA-256 为 `19fe72e57ceb64f08f9aa615c928765ec5b5273a158257c9028e5d0ea6a3e401`。逐文件比对、包内 PNG 解压、图标、预缓存、项目验证脚本和 JS/Bash 语法通过。原 v34 APK 未变。
