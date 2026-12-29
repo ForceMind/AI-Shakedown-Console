@@ -167,3 +167,5 @@
 步骤 2 浏览器已通过。旁边浏览器在独立本地 Origin 使用无凭据模拟服务，实际选择 icon-192.png、重开恢复草稿、发送并收到流式回答。图片 500 后列表仍可用、附件隐藏、纯文字再次发送成功。390×844 下核对 500 提示、明确拒图与非流式成功恢复入口。未调用用户的真实网关。
 
 发布包 AI-Shakedown-Console-cf-pages-worker-v34-r2.zip 共 421 文件、2,884,444 字节，SHA-256 为 `19fe72e57ceb64f08f9aa615c928765ec5b5273a158257c9028e5d0ea6a3e401`。逐文件比对、包内 PNG 解压、图标、预缓存、项目验证脚本和 JS/Bash 语法通过。原 v34 APK 未变。
+
+步骤 3 已完成。实现提交 `d09a35f` 已推送并回读 ui-chatgpt。验收包已发布到 <https://ai-chat.xincreates.com/>，快照 <https://676479bb.ai-shakedown-console.pages.dev/>。正式域名、旧 Pages 入口与快照共 27 项回读通过，含首轮并发超时后逐项补验的 12 项。首页和 Android 入口仅正式域名多出 Cloudflare 统计脚本与换行。Worker 返回 v34-r2，脚本、样式、Service Worker、manifest、APK、智能体索引与发布包一致。无需重装 v34 APK，实际网关的图片支持仍以重新检查结果为准。
